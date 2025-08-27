@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>袜子图案提取测试</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        .upload-area:hover { border-color: #007bff; }
+        .params { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+        }
+        .checkbox-group { margin: 10px 0; }
+        .result { 
+            background: #e8f5e8; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            display: none; 
+        }
+        .error { 
+            background: #ffe6e6; 
+            color: #d00; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            display: none; 
+        }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .preview { max-width: 300px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧦 袜子图案透明背景提取测试</h1>
+    
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <p>点击选择袜子图片文件</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    </div>
+    
+    <div id="originalPreview"></div>
+    
+    <div class="params" id="params" style="display: none;">
+        <h3>⚙️ 处理参数</h3>
+        
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="transparentBackground" checked>
+                透明背景处理 (去除背景，只保留图案)
+            </label>
+        </div>
+        
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="patternOnly" checked>
+                仅提取图案 (去除袜子主体颜色)
+            </label>
+        </div>
+        
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="completePattern">
+                智能图案补全
+            </label>
+        </div>
+        
+        <button id="analyzeBtn" onclick="analyzeImage()">🔍 开始分析</button>
+    </div>
+    
+    <div id="result" class="result">
+        <h3>✅ 处理完成</h3>
+        <div id="resultContent"></div>
+    </div>
+    
+    <div id="error" class="error">
+        <h3>❌ 处理失败</h3>
+        <div id="errorContent"></div>
+    </div>
+
+    <script>
+        let currentFileId = null;
+
+        // 文件选择处理
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            console.log('选择文件:', file.name, file.size, file.type);
+
+            // 显示原图预览
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('originalPreview').innerHTML = 
+                    `<h3>📸 原图预览</h3><img src="${e.target.result}" class="preview" alt="原图">`;
+            };
+            reader.readAsDataURL(file);
+
+            // 上传文件
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                console.log('正在上传文件...');
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                console.log('上传结果:', result);
+
+                if (result.success) {
+                    currentFileId = result.file_id;
+                    document.getElementById('params').style.display = 'block';
+                    console.log('文件上传成功，ID:', currentFileId);
+                } else {
+                    throw new Error(result.error || '上传失败');
+                }
+            } catch (error) {
+                console.error('上传错误:', error);
+                showError('上传失败: ' + error.message);
+            }
+        });
+
+        // 分析图像
+        async function analyzeImage() {
+            if (!currentFileId) {
+                showError('请先上传图片文件');
+                return;
+            }
+
+            console.log('开始分析，文件ID:', currentFileId);
+
+            const params = {
+                file_id: currentFileId,
+                parameters: {
+                    max_colors: 6,
+                    target_width: 200,
+                    target_height: 200,
+                    stitch_type: 'knit',
+                    quality_mode: 'enhanced',
+                    transparent_background: document.getElementById('transparentBackground').checked,
+                    pattern_only: document.getElementById('patternOnly').checked,
+                    complete_pattern: document.getElementById('completePattern').checked
+                }
+            };
+
+            console.log('分析参数:', params);
+
+            try {
+                document.getElementById('analyzeBtn').disabled = true;
+                document.getElementById('analyzeBtn').textContent = '🔄 分析中...';
+
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(params)
+                });
+
+                console.log('响应状态:', response.status, response.statusText);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                console.log('分析结果:', result);
+
+                if (result.success) {
+                    showResult(result);
+                } else {
+                    throw new Error(result.error || '分析失败');
+                }
+
+            } catch (error) {
+                console.error('分析错误:', error);
+                showError('分析失败: ' + error.message);
+            } finally {
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('analyzeBtn').textContent = '🔍 开始分析';
+            }
+        }
+
+        function showResult(result) {
+            document.getElementById('error').style.display = 'none';
+            
+            let content = '<h4>🎉 处理成功!</h4>';
+            
+            if (result.sock_detection) {
+                const sock = result.sock_detection;
+                content += `<p><strong>袜子检测:</strong> ${sock.is_sock ? '✅ 检测到袜子' : '❌ 未检测到袜子'}</p>`;
+                content += `<p><strong>置信度:</strong> ${(sock.confidence * 100).toFixed(1)}%</p>`;
+                content += `<p><strong>处理模式:</strong> ${sock.processing_mode}</p>`;
+            }
+            
+            if (result.preview_url) {
+                content += `<h4>🖼️ 处理结果预览</h4>`;
+                content += `<img src="${result.preview_url}" class="preview" alt="处理结果">`;
+            }
+            
+            document.getElementById('resultContent').innerHTML = content;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('errorContent').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

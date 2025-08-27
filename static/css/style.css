@@ -1,0 +1,370 @@
+/* 自定义样式 */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #ffffff;
+}
+
+.upload-area:hover {
+    border-color: #0d6efd;
+    background-color: #f8f9ff;
+}
+
+.upload-area.dragover {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+    transform: scale(1.02);
+}
+
+.preview-container {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    background-color: #ffffff;
+    padding: 1rem;
+}
+
+.preview-container img {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.color-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.color-swatch {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.color-swatch:hover {
+    transform: scale(1.1);
+}
+
+.color-swatch .color-info {
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.stats-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.stats-item:last-child {
+    border-bottom: none;
+}
+
+.stats-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.stats-value {
+    font-weight: 600;
+    color: #0d6efd;
+}
+
+.instruction-list {
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+}
+
+.instruction-row {
+    padding: 2px 0;
+    color: #495057;
+}
+
+.instruction-row:nth-child(even) {
+    background-color: rgba(0,0,0,0.02);
+}
+
+/* 加载动画 */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0 10px;
+    }
+    
+    .upload-area {
+        padding: 1rem;
+    }
+    
+    .preview-container {
+        min-height: 150px;
+    }
+    
+    .color-swatch {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+/* 自定义滚动条 */
+.instruction-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.instruction-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.instruction-list::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.instruction-list::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* 按钮状态 */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 卡片阴影效果 */
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: none;
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* 头部样式 */
+header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 进度条自定义 */
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+}
+
+.progress-bar {
+    border-radius: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.3s ease;
+}
+
+/* Toast 样式 */
+.toast {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* 表单控件样式 */
+.form-control:focus,
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-range:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* 文件拖拽效果 */
+.upload-area.drag-active {
+    border-color: #28a745;
+    background-color: #d4edda;
+}
+
+/* 成功状态 */
+.text-success {
+    color: #28a745 !important;
+}
+
+/* 错误状态 */
+.text-danger {
+    color: #dc3545 !important;
+}
+
+/* 质量评估样式 */
+.quality-assessment {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid #2196f3;
+}
+
+.quality-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.metric-value {
+    font-weight: 700;
+    color: #2196f3;
+}
+
+/* 复杂度分析样式 */
+.complexity-analysis {
+    background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%);
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid #ff9800;
+}
+
+.metric-card {
+    text-align: center;
+    padding: 1rem;
+}
+
+.metric-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.metric-progress .progress {
+    height: 8px;
+    margin-bottom: 0.25rem;
+}
+
+/* 难度评估样式 */
+.difficulty-rating {
+    background: linear-gradient(135deg, #ffebee 0%, #f3e5f5 100%);
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid #e91e63;
+}
+
+.difficulty-info {
+    text-align: center;
+}
+
+.difficulty-level {
+    font-size: 1rem !important;
+}
+
+.difficulty-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.5rem;
+}
+
+.time-estimate div {
+    margin-bottom: 0.25rem;
+}
+
+.skill-requirements {
+    background: rgba(233, 30, 99, 0.1);
+    border-radius: 5px;
+    padding: 0.5rem;
+}
+
+/* 预览标签页样式 */
+.nav-tabs .nav-link {
+    border: none;
+    border-radius: 20px 20px 0 0;
+    color: #667eea;
+    font-weight: 600;
+    margin-right: 0.25rem;
+}
+
+.nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.tab-content {
+    background: white;
+    border-radius: 0 10px 10px 10px;
+    padding: 1rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* 动画效果 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card, .quality-assessment, .complexity-analysis, .difficulty-rating {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* 工具提示样式 */
+.form-text {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+.form-text .fas {
+    color: #17a2b8;
+}
